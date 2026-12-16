@@ -1,11 +1,50 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
+
+interface NotificationItem {
+  id: string;
+  title: string;
+  body: string;
+  orderId: string;
+  createdAt: string;
+}
 
 const NotificationBell = () => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
+
+  const [notifications, setNotifications] = useState<
+    NotificationItem[]
+  >([]);
+
+  useEffect(() => {
+    const handleNewNotification = (event: Event) => {
+      const customEvent = event as CustomEvent<NotificationItem>;
+
+      const newNotification = customEvent.detail;
+
+      console.log("NotificationBell received:", newNotification);
+
+      setNotifications((previous) => [
+        newNotification,
+        ...previous,
+      ]);
+    };
+
+    window.addEventListener(
+      "new-fcm-notification",
+      handleNewNotification
+    );
+
+    return () => {
+      window.removeEventListener(
+        "new-fcm-notification",
+        handleNewNotification
+      );
+    };
+  }, []);
 
   return (
     <div className="relative">
@@ -19,8 +58,11 @@ const NotificationBell = () => {
       >
         <Bell size={22} />
 
-        {/* Unread Count */}
-        <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-red-500" />
+        {notifications.length > 0 && (
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-xs font-semibold text-white">
+            {notifications.length}
+          </span>
+        )}
       </button>
 
       {/* Notification Dropdown */}
@@ -42,20 +84,48 @@ const NotificationBell = () => {
             </button>
           </div>
 
-          <div className="px-4 py-10 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
-              <Bell size={22} className="text-gray-400" />
+          {notifications.length === 0 ? (
+            <div className="px-4 py-10 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
+                <Bell size={22} className="text-gray-400" />
+              </div>
+
+              <p className="mt-3 font-medium text-gray-700">
+                No notifications yet
+              </p>
+
+              <p className="mt-1 text-sm text-gray-500">
+                You will see your updates here.
+              </p>
             </div>
+          ) : (
+            <div className="max-h-96 overflow-y-auto">
+              {notifications.map((notification) => (
+                <div
+                  key={notification.id}
+                  className="border-b px-4 py-4 last:border-b-0 hover:bg-gray-50"
+                >
+                  <p className="font-semibold text-gray-800">
+                    {notification.title}
+                  </p>
 
-            <p className="mt-3 font-medium text-gray-700">
-              No notifications yet
-            </p>
+                  <p className="mt-1 text-sm text-gray-600">
+                    {notification.body}
+                  </p>
 
-            <p className="mt-1 text-sm text-gray-500">
-              You will see your updates here.
-            </p>
-          </div>
+                  {notification.orderId && (
+                    <p className="mt-2 text-xs text-gray-500">
+                      Order ID: {notification.orderId}
+                    </p>
+                  )}
 
+                  <p className="mt-2 text-xs text-gray-400">
+                    {notification.createdAt}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

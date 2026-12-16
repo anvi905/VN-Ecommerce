@@ -3,6 +3,7 @@ import { Request, Response } from "express";
 import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
+import { sendNotification } from "../services/notificationService.js";
 
 export const createOrder = async (
   req: Request,
@@ -19,6 +20,7 @@ export const createOrder = async (
       fcmToken,
     } = req.body;
 
+    // Validate required fields
     if (
       !productId ||
       !name ||
@@ -34,6 +36,7 @@ export const createOrder = async (
       return;
     }
 
+    // Validate product ID
     if (!mongoose.isValidObjectId(productId)) {
       res.status(400).json({
         success: false,
@@ -42,6 +45,7 @@ export const createOrder = async (
       return;
     }
 
+    // Validate quantity
     const parsedQuantity = Number(quantity);
 
     if (
@@ -56,6 +60,7 @@ export const createOrder = async (
       return;
     }
 
+    // Find product
     const product = await Product.findById(productId);
 
     if (!product) {
@@ -66,9 +71,11 @@ export const createOrder = async (
       return;
     }
 
+    // Calculate price
     const productPrice = product.price;
     const totalPrice = productPrice * parsedQuantity;
 
+    // Save order in MongoDB
     const order = await Order.create({
       product: product._id,
       productName: product.name,
@@ -84,9 +91,36 @@ export const createOrder = async (
         : {}),
     });
 
+    // Send FCM notification
+    let notificationSent = false;
+debugger;
+    if (order.fcmToken) {
+      try {
+        await sendNotification({
+          token: order.fcmToken,
+          title: "Order Placed Successfully!",
+          body: `Your order for ${order.productName} has been placed successfully.`,
+          orderId: order._id.toString(),
+        });
+
+        notificationSent = true;
+
+        console.log("FCM notification sent:", order._id.toString());
+      } catch (notificationError) {
+        console.error(
+          "FCM notification failed:",
+          notificationError
+        );
+      }
+    } else {
+      console.log("FCM token not provided for this order.");
+    }
+
+    // Send response
     res.status(201).json({
       success: true,
       message: "Order placed successfully",
+      notificationSent,
       order,
     });
   } catch (error) {

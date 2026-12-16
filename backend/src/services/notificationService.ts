@@ -1,4 +1,5 @@
-import { getMessaging } from "firebase-admin/messaging";
+
+import { firebaseMessaging } from "../config/firebase.js";
 
 interface NotificationPayload {
   token: string;
@@ -10,7 +11,7 @@ interface NotificationPayload {
 export const sendNotification = async (
   payload: NotificationPayload
 ): Promise<string> => {
-  return getMessaging().send({
+  const response = await firebaseMessaging.send({
     token: payload.token,
     notification: {
       title: payload.title,
@@ -20,4 +21,6 @@ export const sendNotification = async (
       orderId: payload.orderId,
     },
   });
+
+  return response;
 };

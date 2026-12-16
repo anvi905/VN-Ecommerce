@@ -7,12 +7,12 @@ importScripts(
 );
 
 firebase.initializeApp({
-  apiKey: "AIzaSyA0ItXnA6Nk45uEgKqvuEAdmLo0Y4-3-zE",
-  authDomain: "vn-ecommerce-be64c.firebaseapp.com",
-  projectId: "vn-ecommerce-be64c",
-  storageBucket: "vn-ecommerce-be64c.firebasestorage.app",
-  messagingSenderId: "311550420123",
-  appId: "1:311550420123:web:ffe03d6878c315a5ba523e",
+  apiKey: "AIzaSyDCB6OLMbSA7fCPLzlUB2Ttj11p1EYlDSs",
+  authDomain: "vn-ecommerce-ebb68.firebaseapp.com",
+  projectId: "vn-ecommerce-ebb68",
+  storageBucket: "vn-ecommerce-ebb68.firebasestorage.app",
+  messagingSenderId: "712858498309",
+  appId: "1:712858498309:web:41522d281116fbe090f36ce",
 });
 
 const messaging = firebase.messaging();

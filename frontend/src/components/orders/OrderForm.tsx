@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   User,
   Mail,
@@ -10,7 +10,10 @@ import {
   Package,
   ShoppingBag,
 } from "lucide-react";
-import { generateFCMToken } from "@/src/lib/notifications";
+import {
+  generateFCMToken,
+  listenForForegroundMessages,
+} from "@/src/lib/notifications";
 
 interface OrderFormProps {
   productName: string;
@@ -41,6 +44,10 @@ const OrderForm = ({
   const [errorMessage, setErrorMessage] = useState("");
 
   const totalPrice = productPrice * formData.quantity;
+
+  useEffect(() => {
+    void listenForForegroundMessages();
+  }, []);
 
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>

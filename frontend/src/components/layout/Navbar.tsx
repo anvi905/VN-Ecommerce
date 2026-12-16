@@ -8,6 +8,8 @@ import {
 import NotificationBell from "../common/NotificationBell";
 
 const Navbar = () => {
+  console.log("NAVBAR COMPONENT RENDERED");
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-xl">
       <nav className="mx-auto flex h-20 max-w-[1600px] items-center justify-between px-6 sm:px-10 lg:px-16">
